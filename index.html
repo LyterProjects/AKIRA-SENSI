@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>NEXUS SENSI</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+  body { background:#050505 }
+  .neon { box-shadow: 0 0 15px #ff0000 }
+</style>
+</head>
+
+<body class="text-white min-h-screen flex flex-col items-center px-4">
+
+<!-- LOGO -->
+<img src="logo.png" class="w-52 mt-8 mb-6 drop-shadow-[0_0_20px_#ff0000]">
+
+<h1 class="text-4xl font-extrabold text-red-500 mb-8 tracking-widest">
+  NEXUS SENSI
+</h1>
+
+<!-- SELEÇÃO -->
+<div class="w-full max-w-md space-y-4">
+
+  <select id="brand" class="w-full p-3 bg-black border border-red-500 rounded">
+    <option value="">Selecione a Marca</option>
+    <option>Samsung</option>
+    <option>Xiaomi</option>
+    <option>Poco</option>
+    <option>Motorola</option>
+    <option>iPhone</option>
+    <option>Infinix</option>
+    <option>Realme</option>
+    <option>Oppo</option>
+    <option>Vivo</option>
+    <option>Asus</option>
+    <option>LG</option>
+    <option>Nokia</option>
+    <option>Sony</option>
+  </select>
+
+  <select id="model" class="w-full p-3 bg-black border border-red-500 rounded">
+    <option value="">Selecione o Modelo</option>
+  </select>
+
+  <button id="btn" class="w-full p-3 bg-red-900 rounded font-bold">
+    GERAR SENSI
+  </button>
+</div>
+
+<p id="loading" class="hidden mt-6 text-red-500 animate-pulse">
+  🤖 Calculando IA...
+</p>
+
+<div id="result" class="hidden grid grid-cols-2 gap-4 mt-10 max-w-md w-full"></div>
+
+<!-- 🔥 ÁREA COMERCIAL -->
+<div class="mt-16 w-full max-w-md border-t border-red-500 pt-8 text-center">
+
+  <h2 class="text-2xl font-bold text-red-500 mb-3">
+    Sensibilidades Especializadas
+  </h2>
+
+  <p class="mb-5 text-gray-300">
+    Cansado de pinar? Tenha o Full Vermelho com nossa Sensi VIP.
+  </p>
+
+  <a
+    href="https://wa.me/5511964377135"
+    target="_blank"
+    class="inline-block px-8 py-3 bg-red-500 text-black font-bold rounded neon hover:scale-105 transition"
+  >
+    WhatsApp
+  </a>
+
+  <p class="mt-6 text-sm text-gray-400">
+    Atendimento: Seg a Sex, 14:00 - 19:00
+  </p>
+</div>
+
+<script>
+const phones = {
+  Samsung:{
+    LOW:["A01","A02","A03","A04","A10","A11","A12","A13","M11","M12","M13"],
+    MID:["A22","A23","A24","A32","A33","A34","A52","A53","M31","M32","M33"],
+    HIGH:["S20","S21","S22","S23","S24","Note 10","Note 20"]
+  },
+  Xiaomi:{
+    LOW:["Redmi 7","8","9","10","12"],
+    MID:["Note 8","Note 9","Note 10","Note 11","Note 12","Note 13"],
+    HIGH:["Mi 11","Mi 12","Mi 13","Xiaomi 12","Xiaomi 13"]
+  },
+  Poco:{
+    LOW:["C3","C40","C55"],
+    MID:["M3","M4","M5","X3","X4"],
+    HIGH:["X5 Pro","F3","F4","F5"]
+  },
+  Motorola:{
+    LOW:["E6","E7","E13","E20","E22"],
+    MID:["G9","G10","G20","G30","G32","G54"],
+    HIGH:["Edge 20","Edge 30","Edge 40"]
+  },
+  iPhone:{ HIGH:["7","8","X","XR","XS","11","12","13","14","15"] },
+  Infinix:{
+    LOW:["Smart 6","Smart 7"],
+    MID:["Hot 10","Hot 11","Hot 12","Hot 30"],
+    HIGH:["Note 30","Zero 5G"]
+  },
+  Realme:{
+    LOW:["C11","C21"],
+    MID:["C25","C35","C55","8","9","10"],
+    HIGH:["GT","GT Neo"]
+  },
+  Oppo:{
+    LOW:["A15","A16"],
+    MID:["A54","A74","A96"],
+    HIGH:["Reno 8","Reno 10"]
+  },
+  Vivo:{
+    LOW:["Y12","Y20"],
+    MID:["Y21","Y33","Y53"],
+    HIGH:["V25","V27"]
+  },
+  Asus:{ HIGH:["ROG Phone 2","ROG Phone 3","ROG Phone 5","ROG Phone 6","ROG Phone 7"] },
+  LG:{
+    LOW:["K41","K51"],
+    MID:["K61","G7"],
+    HIGH:["G8","V60"]
+  },
+  Nokia:{
+    LOW:["2.4","3.4"],
+    MID:["5.4","6.1"],
+    HIGH:["8.3"]
+  },
+  Sony:{
+    MID:["Xperia XZ","XZ2"],
+    HIGH:["Xperia 1","Xperia 5"]
+  }
+};
+
+const brand = document.getElementById("brand");
+const model = document.getElementById("model");
+const btn = document.getElementById("btn");
+const loading = document.getElementById("loading");
+const result = document.getElementById("result");
+
+brand.onchange = () => {
+  model.innerHTML = '<option value="">Selecione o Modelo</option>';
+  Object.values(phones[brand.value] || {}).flat()
+    .forEach(m => model.innerHTML += `<option>${m}</option>`);
+};
+
+btn.onclick = () => {
+  if (!brand.value || !model.value) {
+    alert("⚠️ selecione o Telefone primeiramente");
+    return;
+  }
+  loading.classList.remove("hidden");
+  result.classList.add("hidden");
+
+  setTimeout(() => {
+    loading.classList.add("hidden");
+    gerarSensi();
+  }, 2000);
+};
+
+function rand(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function gerarSensi() {
+  let cat = "MID";
+  Object.entries(phones[brand.value]).forEach(([c, arr]) => {
+    if (arr.includes(model.value)) cat = c;
+  });
+
+  const cfg = {
+    LOW:{g:[90,100],r:[92,100],x2:[85,95],x4:[80,90],a:[55,65],d:[460,520],b:[55,60]},
+    MID:{g:[85,95],r:[88,96],x2:[80,90],x4:[75,85],a:[50,60],d:[420,480],b:[50,55]},
+    HIGH:{g:[75,90],r:[80,92],x2:[70,85],x4:[65,80],a:[45,55],d:[380,440],b:[45,50]}
+  }[cat];
+
+  result.innerHTML = "";
+  [
+    ["Geral", rand(...cfg.g)],
+    ["Ponto Vermelho", rand(...cfg.r)],
+    ["Mira 2x", rand(...cfg.x2)],
+    ["Mira 4x", rand(...cfg.x4)],
+    ["Mira AWM", rand(...cfg.a)],
+    ["DPI Ideal", rand(...cfg.d)],
+    ["Tamanho do Botão", rand(...cfg.b) + "%"]
+  ].forEach(([n,v]) => {
+    result.innerHTML += `
+      <div class="border border-red-500 rounded p-4 text-center neon">
+        <p class="text-red-500">${n}</p>
+        <p class="text-2xl font-bold">${v}</p>
+      </div>`;
+  });
+
+  result.classList.remove("hidden");
+}
+</script>
+
+</body>
+</html> Específico</option>
+                                    {brand && devices2026[brand].map(m => <option key={m} value={m}>{m}</option>)}
+                                </select>
+
+                                <button onClick={generate} className="w-full py-5 bg-purple-600 hover:bg-purple-500 text-white rounded-2xl font-black uppercase italic tracking-widest transition-all shadow-lg shadow-purple-900/40 border-t border-white/20">
+                                    {loading ? "Calibrando..." : "Gerar Configuração"}
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Resultados */}
+                        <AnimatePresence>
+                            {result && (
+                                <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="space-y-4">
+                                    <div className="grid grid-cols-2 gap-3">
+                                        <div className="glass-card p-4 rounded-2xl text-center">
+                                            <p className="text-[10px] text-purple-300 font-bold uppercase">Geral</p>
+                                            <p className="text-3xl font-black text-white italic">{result.geral}</p>
+                                        </div>
+                                        <div className="glass-card p-4 rounded-2xl text-center">
+                                            <p className="text-[10px] text-purple-300 font-bold uppercase">Red Dot</p>
+                                            <p className="text-3xl font-black text-white italic">{result.red}</p>
+                                        </div>
+                                    </div>
+                                    <div className="bg-white p-8 rounded-[2.5rem] shadow-2xl text-center border-4 border-purple-600">
+                                        <p className="text-[10px] text-purple-600 font-black uppercase tracking-widest mb-1">DPI Master</p>
+                                        <p className="text-6xl font-black italic tracking-tighter text-black">{result.dpi}</p>
+                                        <div className="h-1 w-20 bg-purple-600 mx-auto my-4 rounded-full"></div>
+                                        <p className="text-xs text-zinc-600 font-bold uppercase italic tracking-widest">Botão de Atirar: {result.btn}%</p>
+                                    </div>
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
+
+                        {/* Área VIP */}
+                        <div className="mt-10 bg-white p-10 rounded-[3rem] shadow-2xl text-center border-t-8 border-purple-600">
+                            <h2 className="font-akira text-xl text-black">AKIRA <span className="text-purple-600 italic">VIP</span></h2>
+                            <p className="text-zinc-500 text-xs mt-4 leading-relaxed font-bold">Deseja a sensibilidade privada que os Pro Players usam escondido? Clique abaixo agora.</p>
+                            <a href="https://wa.me/5511964377135" target="_blank" className="flex items-center justify-center gap-2 mt-8 bg-purple-600 text-white px-8 py-5 rounded-full font-black text-xs uppercase tracking-tighter hover:bg-black transition-all shadow-xl">
+                                <span>OBTER SENSI FULL VERMELHO</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <footer className="mt-24 text-center">
+                        <p className="text-[10px] font-black tracking-[0.6em] uppercase text-zinc-400">Atendimento: Seg a Sex, 14h - 19h</p>
+                    </footer>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
+                 <div className="h-[1px] bg-red-600/30 my-4"></div>
+                                    <p className="text-[10px] text-zinc-400 font-bold uppercase">Tamanho do Botão: <span className="text-white">{result.btn}%</span></p>
+                                </div>
+                            </motion.div>
+                        )}
+
+                        <div className="mt-12 text-center space-y-6">
+                            <div>
+                                <h3 className="font-akira text-lg italic uppercase text-white">Sensibilidades <span className="text-[#FF0000]">VIP</span></h3>
+                                <p className="text-zinc-500 text-xs mt-2 px-6">Domine o cenário Mobile em 2026. Chega de pinar. Vá direto no Full Vermelho.</p>
+                            </div>
+                            <a href="https://wa.me/5511964377135" target="_blank" className="flex items-center justify-center gap-3 bg-green-600 hover:bg-green-500 py-5 rounded-full font-black text-sm uppercase tracking-tighter transition-all">
+                                <span>Adquirir AKIRA VIP</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <footer className="mt-auto pt-20 text-center border-t border-zinc-900 w-full max-w-xs">
+                        <p className="text-[8px] text-zinc-700 tracking-[0.4em] font-bold uppercase">Atendimento: Seg a Sex, 14h - 19h</p>
+                    </footer>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
